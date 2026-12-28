@@ -1,3 +1,9 @@
 lisa-design:
 - unhealthy.draining reuses the existing target_unhealthy violation id (no new id, risk or data key): AWS gives it for targets that failed health checks (reason Target.FailedHealthChecks), so it is an unhealthy state, not a deregistration.
 - Failing states are listed exactly (no prefix/suffix match on "draining"), so unknown states are still skipped with skip_reason.
+
+lisa-selfreview:
+Pass 1 (strict): no finding in the change itself; three mutations of the policy are each caught by a test. Deferred, dismissed as out of scope by the spec ("everything else"):
+- REGO-RISK-001 must-fix, pre-existing: risk_templates entry has no violation_ids.
+- REGO-META-001 must-fix, pre-existing: METADATA has no custom.schedule.
+- CORE-DOC-001 should-fix: the risk statement says an unhealthy target "is not serving traffic"; an unhealthy.draining one still serves its existing connections.
