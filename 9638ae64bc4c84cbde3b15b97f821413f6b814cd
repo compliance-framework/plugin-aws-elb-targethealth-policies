@@ -1,0 +1,4 @@
+lisa-design:
+- One risk template for both violation ids, not two: a second template (or a new name) has a new UUID, so target_unavailable risks would reopen under a new identity. An empty violation_ids matched both, so listing both keeps today's behaviour.
+- title and description must stay exactly as before when config.target_port is absent or null: older plugins do not send it, and an undefined title is an error in the agent. skip_reason is left without the port (it is only logged).
+- schedule "0 */6 * * *" is the value of the ACM certificate policies; no agent or API code reads it.
