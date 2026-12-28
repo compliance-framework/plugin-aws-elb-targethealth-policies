@@ -13,7 +13,7 @@ This bundle evaluates documents where `input.resource.type == "target-health"`.
   "account": { "account_id": "123456789012" },
   "region": { "name": "us-east-1" },
   "resource": {
-    "id": "targetgroup/my-tg/abc123/i-0123456789abcdef0/8080",
+    "id": "my-tg/abc123/i-0123456789abcdef0/8080",
     "arn": "arn:aws:elasticloadbalancing:...:targetgroup/my-tg/abc123",
     "type": "target-health"
   },

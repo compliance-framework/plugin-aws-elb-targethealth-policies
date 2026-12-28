@@ -31,6 +31,7 @@ risk_templates := [{
 		"tasks": [
 			{"title": "Diagnose why the target fails its health check and restore service"},
 			{"title": "Replace or deregister targets that cannot be recovered"},
+			{"title": "Enable health checks on the target group if its targets report unavailable because health checks are disabled"},
 			{"title": "Record an approved exception for intentionally unhealthy targets"},
 		],
 	},
