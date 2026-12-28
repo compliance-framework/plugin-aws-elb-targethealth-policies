@@ -15,7 +15,7 @@ package compliance_framework.elbv2_target_health_state
 risk_templates := [{
 	"name": "Load balancer target is unhealthy",
 	"title": "Unhealthy Targets Reduce Capacity and Threaten Availability",
-	"statement": "A registered target reporting an unhealthy state is not serving traffic, reducing effective capacity. If unhealthy targets are left unremediated, a few more failures can exhaust capacity and cause an outage, breaching availability commitments.",
+	"statement": "A registered target reporting an unhealthy state is normally taken out of rotation for new connections, reducing effective capacity. If unhealthy targets are left unremediated, a few more failures can exhaust capacity and cause an outage, breaching availability commitments.",
 	"likelihood_hint": "medium",
 	"impact_hint": "medium",
 	"threat_refs": [{
