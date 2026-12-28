@@ -13,17 +13,20 @@ This bundle evaluates documents where `input.resource.type == "target-health"`.
   "account": { "account_id": "123456789012" },
   "region": { "name": "us-east-1" },
   "resource": {
-    "id": "targetgroup/my-tg/abc123/i-0123",
+    "id": "targetgroup/my-tg/abc123/i-0123456789abcdef0/8080",
     "arn": "arn:aws:elasticloadbalancing:...:targetgroup/my-tg/abc123",
     "type": "target-health"
   },
   "config": {
     "target_group_arn": "arn:aws:elasticloadbalancing:...:targetgroup/my-tg/abc123",
     "target_id": "i-0123456789abcdef0",
+    "target_port": 8080,
     "target_health_state": "unhealthy"
   }
 }
 ```
+
+`config.target_port` is optional: it is `null` for a target without a port, and plugin versions that do not collect it leave it out. When it is set, the evidence title and description name the port, so two ports of one target can be told apart.
 
 ## Implemented policy packages
 

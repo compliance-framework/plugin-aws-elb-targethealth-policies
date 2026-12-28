@@ -35,6 +35,11 @@ target_health_input_missing_state := {
 	},
 }
 
+target_health_input_with_port(port) := object.union(
+	target_health_input("healthy"),
+	{"config": {"target_port": port}},
+)
+
 test_healthy_target_has_no_violation if {
 	count(policy.violation) == 0 with input as target_health_input("healthy")
 }
@@ -106,4 +111,30 @@ test_non_target_health_record_skipped if {
 
 	count(policy.violation) == 0 with input as inp
 	policy.skip_reason with input as inp
+}
+
+test_title_and_description_name_target_without_port if {
+	inp := target_health_input("healthy")
+	policy.title == "Validate target health for i-0123456789abcdef0" with input as inp
+	policy.description == "Target i-0123456789abcdef0 reports health state \"healthy\"." with input as inp
+}
+
+test_title_and_description_ignore_null_port if {
+	inp := target_health_input_with_port(null)
+	policy.title == "Validate target health for i-0123456789abcdef0" with input as inp
+	policy.description == "Target i-0123456789abcdef0 reports health state \"healthy\"." with input as inp
+}
+
+test_title_and_description_name_target_port if {
+	inp := target_health_input_with_port(8080)
+	policy.title == "Validate target health for i-0123456789abcdef0 on port 8080" with input as inp
+	policy.description == "Target i-0123456789abcdef0 on port 8080 reports health state \"healthy\"." with input as inp
+}
+
+test_risk_templates_list_every_violation_id if {
+	unhealthy := {v.id | some v, _ in policy.violation} with input as target_health_input("unhealthy")
+	unavailable := {v.id | some v, _ in policy.violation} with input as target_health_input("unavailable") with data.treat_unavailable_as_failure as true # regal ignore:unresolved-reference
+	listed := {id | some template in policy.risk_templates; some id in object.get(template, "violation_ids", [])}
+	listed == unhealthy | unavailable
+	listed == {"target_unhealthy", "target_unavailable"}
 }

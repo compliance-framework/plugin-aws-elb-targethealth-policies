@@ -1,5 +1,3 @@
-package compliance_framework.elbv2_target_health_state
-
 # METADATA
 # title: ELBv2 target is healthy
 # description: Checks whether a registered target is healthy, or is an approved exception.
@@ -9,15 +7,18 @@ package compliance_framework.elbv2_target_health_state
 #   controls:
 #     - ctrl-a1-1-009
 #     - ctrl-a1-2-007
+#   schedule: "0 */6 * * *"
+package compliance_framework.elbv2_target_health_state
 
 # risk_templates is read by the plugin during Init (InitWithSubjectsAndRisksFromPolicies)
 # to register the risks this policy can raise. Every policy file MUST declare it.
 risk_templates := [{
 	"name": "Load balancer target is unhealthy",
 	"title": "Unhealthy Targets Reduce Capacity and Threaten Availability",
-	"statement": "A registered target reporting an unhealthy state is normally taken out of rotation for new connections, reducing effective capacity. If unhealthy targets are left unremediated, a few more failures can exhaust capacity and cause an outage, breaching availability commitments.",
+	"statement": "A registered target reporting an unhealthy state is normally taken out of rotation for new connections, reducing effective capacity. A target whose health is unavailable may be failing without the load balancer noticing. If unhealthy targets are left unremediated, a few more failures can exhaust capacity and cause an outage, breaching availability commitments.",
 	"likelihood_hint": "medium",
 	"impact_hint": "medium",
+	"violation_ids": ["target_unhealthy", "target_unavailable"],
 	"threat_refs": [{
 		"system": "https://cwe.mitre.org",
 		"external_id": "CWE-754",
@@ -39,6 +40,13 @@ config := object.get(input, "config", {})
 resource := object.get(input, "resource", {})
 resource_type := object.get(resource, "type", "")
 target_id := object.get(config, "target_id", "unknown")
+target_port := object.get(config, "target_port", null)
+
+# AWS identifies a target by id and port. The port is null for a target without one (Lambda), and
+# plugin versions that predate the field leave it out.
+target_name := target_id if target_port == null
+target_name := sprintf("%s on port %v", [target_id, target_port]) if target_port != null
+
 state := lower(object.get(config, "target_health_state", ""))
 allowed := data.allowed_unhealthy_target_ids # regal ignore:unresolved-reference
 treat_unavailable_as_failure := data.treat_unavailable_as_failure # regal ignore:unresolved-reference
@@ -57,8 +65,8 @@ skip_reason := sprintf("Target %s has unrecognized or missing target health stat
 	not state in recognized_target_health_states
 }
 
-title := sprintf("Validate target health for %s", [target_id])
-description := sprintf("Target %s reports health state %q.", [target_id, state])
+title := sprintf("Validate target health for %s", [target_name])
+description := sprintf("Target %s reports health state %q.", [target_name, state])
 
 violation[{"id": "target_unhealthy"}] if {
 	resource_type == "target-health"
