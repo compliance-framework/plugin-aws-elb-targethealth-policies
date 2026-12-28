@@ -47,8 +47,20 @@ test_unhealthy_exception_has_no_violation if {
 	count(policy.violation) == 0 with input as target_health_input("unhealthy") with data.allowed_unhealthy_target_ids as ["i-0123456789abcdef0"] # regal ignore:unresolved-reference
 }
 
+test_unhealthy_draining_target_has_violation if {
+	count(policy.violation) == 1 with input as target_health_input("unhealthy.draining")
+	policy.violation[{"id": "target_unhealthy"}] with input as target_health_input("unhealthy.draining")
+	not policy.skip_reason with input as target_health_input("unhealthy.draining")
+}
+
+test_unhealthy_draining_exception_has_no_violation if {
+	count(policy.violation) == 0 with input as target_health_input("unhealthy.draining") with data.allowed_unhealthy_target_ids as ["i-0123456789abcdef0"] # regal ignore:unresolved-reference
+	not policy.skip_reason with input as target_health_input("unhealthy.draining") with data.allowed_unhealthy_target_ids as ["i-0123456789abcdef0"] # regal ignore:unresolved-reference
+}
+
 test_draining_target_has_no_violation if {
 	count(policy.violation) == 0 with input as target_health_input("draining")
+	not policy.skip_reason with input as target_health_input("draining")
 }
 
 test_unused_target_has_no_violation if {
@@ -74,6 +86,11 @@ test_unavailable_exception_has_no_violation_when_configured if {
 test_unknown_target_health_state_skipped if {
 	count(policy.violation) == 0 with input as target_health_input("weird-future-state")
 	policy.skip_reason with input as target_health_input("weird-future-state")
+}
+
+test_unknown_draining_state_skipped if {
+	count(policy.violation) == 0 with input as target_health_input("initial.draining")
+	policy.skip_reason with input as target_health_input("initial.draining")
 }
 
 test_missing_target_health_state_skipped if {

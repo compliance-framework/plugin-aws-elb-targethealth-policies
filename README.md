@@ -29,9 +29,9 @@ This bundle evaluates documents where `input.resource.type == "target-health"`.
 
 | Package | Purpose | Metric ID | Controls |
 | --- | --- | --- | --- |
-| `compliance_framework.elbv2_target_health_state` | Flags registered targets reporting `unhealthy`, and optionally `unavailable`, unless the target is an approved exception. | `ELB_TARGET_HEALTH` | `ctrl-a1-1-009`, `ctrl-a1-2-007` |
+| `compliance_framework.elbv2_target_health_state` | Flags registered targets reporting `unhealthy` or `unhealthy.draining`, and optionally `unavailable`, unless the target is an approved exception. | `ELB_TARGET_HEALTH` | `ctrl-a1-1-009`, `ctrl-a1-2-007` |
 
-The policy skips non-`target-health` records. For target-health records with recognized states, `unhealthy` fails unless allowed, `unavailable` only fails when `data.treat_unavailable_as_failure` is true, and recognized non-failing states such as `healthy`, `draining`, `unused`, and `initial` do not produce violations. Missing or unrecognized `target_health_state` values are skipped with `skip_reason` rather than treated as compliant.
+The policy skips non-`target-health` records. For target-health records with recognized states, `unhealthy` and `unhealthy.draining` (a Network Load Balancer target that failed its health checks and only keeps its existing connections) fail unless allowed, `unavailable` only fails when `data.treat_unavailable_as_failure` is true, and recognized non-failing states such as `healthy`, `draining`, `unused`, and `initial` do not produce violations. Missing or unrecognized `target_health_state` values are skipped with `skip_reason` rather than treated as compliant.
 
 ## Policy data
 
@@ -39,7 +39,7 @@ Configurable policy defaults are stored in `policies/data.json` as flattened top
 
 | Name | Default | Meaning |
 | --- | --- | --- |
-| `data.allowed_unhealthy_target_ids` | `[]` | Target IDs approved as exceptions when they report `unhealthy` or configured-failing `unavailable` states. |
+| `data.allowed_unhealthy_target_ids` | `[]` | Target IDs approved as exceptions when they report `unhealthy`, `unhealthy.draining`, or configured-failing `unavailable` states. |
 | `data.treat_unavailable_as_failure` | `false` | When `true`, targets reporting `unavailable` produce a violation unless their target ID is allowed. |
 
 ## Testing
