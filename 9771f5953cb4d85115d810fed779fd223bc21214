@@ -1,0 +1,3 @@
+lisa-design:
+- unhealthy.draining reuses the existing target_unhealthy violation id (no new id, risk or data key): AWS gives it for targets that failed health checks (reason Target.FailedHealthChecks), so it is an unhealthy state, not a deregistration.
+- Failing states are listed exactly (no prefix/suffix match on "draining"), so unknown states are still skipped with skip_reason.
