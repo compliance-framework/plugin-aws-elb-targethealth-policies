@@ -1,0 +1,3 @@
+lisa-addressed:
+- Risk statement (CORE-DOC-001, deferred in self-review pass 1): "is not serving traffic" -> "is normally taken out of rotation for new connections". "normally" because an ALB or NLB that fails open still routes to unhealthy targets. Template name unchanged.
+- Correction to the selfreview note's REGO-RISK-001 reading: a template without violation_ids matches any violation (api, filterRiskTemplatesByViolations), so both violations do reach the risk. Left as is, for the user to decide.
